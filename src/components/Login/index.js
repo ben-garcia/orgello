@@ -219,7 +219,7 @@ Login.propTypes = {
     push: PropTypes.func.isRequired,
   }).isRequired,
   user: PropTypes.shape({
-    isLoggedIn: PropTypes.bool.isRequired,
+    isLoggedIn: PropTypes.bool,
     username: PropTypes.string,
   }),
   login: PropTypes.func.isRequired,

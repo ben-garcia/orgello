@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
@@ -7,18 +7,21 @@ import { loginUser, requestUsersBoards } from '../../actions/users';
 import './styles.scss';
 
 const LandingPage = ({ history, login, requestAllUsersBoards }) => {
-  let user = localStorage.getItem('user');
-  if (user) {
-    // parse the user object
-    user = JSON.parse(user);
-    // if the user is stored in localStorage then
-    // set the dispatch isUserLoggedInStatus(true)
-    login({ ...user, isLoggedIn: true });
-    // fetch the users boards
-    requestAllUsersBoards();
-    // redirect the user to their dashboard
-    history.push(`${user.username}/dashboard`);
-  }
+  useEffect(() => {
+    let user = localStorage.getItem('user');
+    if (user) {
+      // parse the user object
+      user = JSON.parse(user);
+      // if the user is stored in localStorage then
+      // set the dispatch isUserLoggedInStatus(true)
+      login({ ...user, isLoggedIn: true });
+      // fetch the users boards
+      requestAllUsersBoards();
+      // redirect the user to their dashboard
+      history.push(`${user.username}/dashboard`);
+    }
+  }, [history, loginUser, requestAllUsersBoards]);
+
 
   return (
     <section className="hero">
