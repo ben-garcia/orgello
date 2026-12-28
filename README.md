@@ -24,45 +24,31 @@
 
 ## Install Locally
 
-1. clone this repo with
-
-   `git clone git@github.com:ben-garcia/orgello.git`
-
+1. clone this repos 
+   - client: `git clone git@github.com:ben-garcia/orgello.git`
+   - server: `git clone git@github.com:ben-garcia/orgello-server.git`
 2. `cd` into `/client` and `/server` and install dependencies with
-
-   `npm install` or `yarn`
-
+   `npm install`
 3. rename `.env.sample` to `.env` in `/server` and add the appropriate variables
-
+   
 ```
+DB_NAME=your_db__name
 DB_USERNAME=your_db_username
 DB_PASSWORD=your_db_password
-DB_NAME=your_db_name
-DB_HOST=your_db_host
 DB_DIALECT=your_db_dialect
 
 JWT_SECRET=your_jwt_secret
 
-UNSPLASH_APPLICATION_ID=your_unsplash_application_id
-UNSPLASH_SECRET=your_unsplash_secret
+UNSPLASH_ACCESS_KEY=your_unsplash_access_key
+UNSPLASH_SECRET_KEY=your_unsplash_secret_key
 ```
 
-4. start the server
+4. Run database migrations
+   
+   `npm run db:migrate`
+5. start the server(port 9000)
+   
+   `npm run start`
+6. start the client(port 8080)
 
    `npm run start`
-
-   or
-
-   `yarn start`
-
-   which will start the server on port 9000.
-
-5. start the client
-
-   `npm run start`
-
-   or
-
-   `yarn start`
-
-   which will start the client on port 8080.
