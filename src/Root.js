@@ -56,7 +56,7 @@ const Root = ({
   const onDragEnd = useCallback((result) => {
     const { source, destination, type } = result;
     // baseUrl is based on what resource type is being updated
-    const baseUrl = type === 'LIST' ? `${url}}/lists` : `${url}/cards`;
+    const baseUrl = type === 'LIST' ? `${url}/lists` : `${url}/cards`;
 
     if (destination && type === 'LIST' && source.index !== destination.index) {
       const newState = [...board.lists];
