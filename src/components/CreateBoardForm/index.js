@@ -239,11 +239,10 @@ const CreateBoardForm = ({
                 // update the last info on the board from the server
                 // more specifically the empty lists array
                 // so that there is no error when creating the first list
-                requestBoardInfo(newBoard);
-                //
+                requestBoardInfo(newBoard.id);
                 // send the request to the server api
                 // add board info to the store
-                getBoardInformation(newBoard);
+                getBoardInformation(newBoard.id);
                 // remove the create new board component
                 changeBoardFormStatus(false);
                 // remove the background options panel
