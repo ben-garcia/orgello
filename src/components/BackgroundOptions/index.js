@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-noninteractive-element-interactions */
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 
@@ -22,6 +22,16 @@ import { triggerPhotoDownload } from '../../api';
 import { TEST_ACCOUNT_USERNAME } from '../../constants';
 
 import './styles.scss';
+
+function debounce(func, delay) {
+  let timeoutId;
+  return function(...args) {
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      func(...args);
+    }, delay);
+  };
+}
 
 const BackgroundOptions = ({
   isBackgroundOptionsOpen,
@@ -61,6 +71,25 @@ const BackgroundOptions = ({
   // indicates pending request has been sent.
   const isLoading = useRef(false);
   const latestPhotosLength = useRef(latestPhotos.length);
+
+  const handleChange = useCallback(debounce(query => {
+    if (query.length > 0) {
+      changePhotosSearchTerm(query);
+      // empty the queryPhotos array when the user
+      // types another letter
+      removeQPhotos();
+      // populate the array with the new images
+      requestSearchPhotos();
+      photosToRender = queryPhotos;
+    } else {
+      // when the search input in empty
+      // remove the queryPhotos to show the
+      // latestPhotos instead
+      removeQPhotos();
+      changePhotosSearchTerm('');
+      photosToRender = latestPhotos;
+    }
+  }, 500), []);
 
   // Monitor when the latest photos request has resolved.
   useEffect(() => {
@@ -294,24 +323,7 @@ const BackgroundOptions = ({
                   type="text"
                   placeholder="Photos"
                   ref={searchRef}
-                  onChange={(e) => {
-                    if (e.target.value.length > 0) {
-                      changePhotosSearchTerm(e.target.value);
-                      // empty the queryPhotos array when the user
-                      // types another letter
-                      removeQPhotos();
-                      // populate the array with the new images
-                      requestSearchPhotos();
-                      photosToRender = queryPhotos;
-                    } else {
-                      // when the search input in empty
-                      // remove the queryPhotos to show the
-                      // latestPhotos instead
-                      removeQPhotos();
-                      changePhotosSearchTerm('');
-                      photosToRender = latestPhotos;
-                    }
-                  }}
+                  onChange={({ target: { value } }) => handleChange(value)}
                 />
                 <span className="photos-search-icon">
                   <i className="fas fa-search" />
