@@ -91,6 +91,11 @@ const BackgroundOptions = ({
     }
   }, 500), []);
 
+  // Clear the quuery photos from the store.
+  useEffect(() => () => {
+    removeQPhotos();
+  }, []);
+
   // Monitor when the latest photos request has resolved.
   useEffect(() => {
     if (latestPhotosLength.current === latestPhotos.length) return;
