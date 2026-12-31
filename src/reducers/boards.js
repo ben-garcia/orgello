@@ -69,17 +69,9 @@ const boardsReducer = (state = initialState, action) => {
       };
     case RECEIVED_LATEST_PHOTOS:
       // prevent any photos with the same id
-      // fix: React warning about photos having the same key
-      // eslint-disable-next-line
-      const newState = [...state.latestPhotos.photos];
-      // eslint-disable-next-line
-      const ids = state.latestPhotos.photos.map((p) => p.id);
-      action.latestPhotos.forEach((p) => {
-        if (!ids.includes(p.id)) {
-          ids.push(p.id);
-          newState.push(p);
-        }
-      });
+      const photoIds = new Set(state.latestPhotos.photos.map(p => p.id));
+      const newPhotos = action.latestPhotos.filter(p => !photoIds.has(p.id));
+      const newState = [...state.latestPhotos.photos, ...newPhotos];
       return {
         ...state,
         latestPhotos: {
@@ -96,11 +88,14 @@ const boardsReducer = (state = initialState, action) => {
         },
       };
     case RECEIVED_QUERY_PHOTOS:
+      const queryPhotoIds = new Set(state.queryPhotos.photos.map(p => p.id));
+      const queryNewPhotos = action.queryPhotos.filter(p => !queryPhotoIds.has(p.id));
+      const queryNewState = [...state.queryPhotos.photos, ...queryNewPhotos];
       return {
         ...state,
         queryPhotos: {
           ...state.queryPhotos,
-          photos: [...state.queryPhotos.photos, ...action.queryPhotos],
+          photos: queryNewState,
           page: state.queryPhotos.page + 1,
         },
       };

@@ -58,6 +58,25 @@ const BackgroundOptions = ({
   // will hold a reference to the id of a photo the user
   // chose as the background image.
   const [photoId, changePhotoId] = useState('');
+  // indicates pending request has been sent.
+  const isLoading = useRef(false);
+  const latestPhotosLength = useRef(latestPhotos.length);
+
+  // Monitor when the latest photos request has resolved.
+  useEffect(() => {
+    if (latestPhotosLength.current === latestPhotos.length) return;
+
+    latestPhotosLength.current = latestPhotos.length;
+    isLoading.current = false;
+  }, [latestPhotos.length]);
+
+  // Monitor when the query photos request has resolved.
+  useEffect(() => {
+    if (latestPhotosLength.current === queryPhotos.length) return;
+
+    latestPhotosLength.current = queryPhotos.length;
+    isLoading.current = false;
+  }, [queryPhotos.length]);
 
   // check the height of the grid container
   // at present this effect is called every render
@@ -226,19 +245,22 @@ const BackgroundOptions = ({
       <div
         className="grid-container"
         ref={scrollRef}
-        onScroll={() => {
-          if (
-            isPhotosOptionsOpen &&
-            scrollRef.current.scrollTop + scrollRef.current.offsetHeight >=
-            scrollRef.current.scrollHeight - 200
-          ) {
+        onScroll={(event) => {
+          if (isLoading.current) return;
+
+          const { scrollHeight, clientHeight, scrollTop } = event.currentTarget;
+          const isAtBottom = scrollTop + clientHeight >= scrollHeight - 5;
+
+          if (!isLoading.current && isAtBottom) {
             // when the user scrolls down enough then
             // dispatch action to get more photos and render
             // them on the page.
             if (queryPhotos.length > 0) {
+              isLoading.current = true;
               requestSearchPhotos();
               // same as above for latestPhotos
             } else if (latestPhotos.length > 0) {
+              isLoading.current = true;
               requestPhotos();
             }
           }
