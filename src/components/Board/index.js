@@ -1,6 +1,6 @@
 /* eslint-disable jsx-a11y/click-events-have-key-events */
 /* eslint-disable jsx-a11y/no-static-element-interactions */
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 import { Droppable } from 'react-beautiful-dnd';
@@ -40,7 +40,6 @@ const Board = ({
   isCreateBoardFormOpen,
   receivedTitleChange,
 }) => {
-  let savedUser = localStorage.getItem('user');
   const [title, changeTitle] = useState(board.title);
   const [showTitleInput, toggleTitleInput] = useState(false);
   const [isCreateListFormOpen, toggleCreateListForm] = useState(false);
@@ -52,37 +51,40 @@ const Board = ({
   // focus the list title input
   const listTitleRef = useRef(null);
 
-  if (savedUser) {
-    // parse the user object
-    savedUser = JSON.parse(savedUser);
-    if (!isUserLoggedIn) {
-      // if the user is stored in localStorage then
-      // set the dispatch isUserLoggedInStatus(true)
-      login({ ...savedUser, isLoggedIn: true });
+  useEffect(() => {
+    let savedUser = localStorage.getItem('user');
+    if (savedUser) {
+      // parse the user object
+      savedUser = JSON.parse(savedUser);
+      if (!isUserLoggedIn) {
+        // if the user is stored in localStorage then
+        // set the dispatch isUserLoggedInStatus(true)
+        login({ ...savedUser, isLoggedIn: true });
+      }
+
+      if (usersBoards.length === 0) {
+        // fetch all boards that are associated with the current user
+        requestAllUsersBoards();
+      }
+    } else {
+      history.replace('/login');
     }
 
-    if (usersBoards.length === 0) {
-      // fetch all boards that are associated with the current user
-      requestAllUsersBoards();
+    if (localStorage.getItem('board') && !board.background) {
+      const currentBoard = JSON.parse(localStorage.getItem('board'));
+      requestBoardInfo(currentBoard.id);
     }
-  } else {
-    history.replace('/login');
-  }
 
-  if (localStorage.getItem('board') && !board.background) {
-    const currentBoard = JSON.parse(localStorage.getItem('board'));
-    requestBoardInfo(currentBoard.id);
-  }
+    if (showTitleInput) {
+      // delay enough for the title input to be visible
+      setTimeout(() => titleInputRef.current.focus(), 100);
+    }
 
-  if (showTitleInput) {
-    // delay enough for the title input to be visible
-    setTimeout(() => titleInputRef.current.focus(), 100);
-  }
-
-  // when the create list for is rendered
-  if (isCreateListFormOpen) {
-    setTimeout(() => listTitleRef.current.focus(), 100);
-  }
+    // when the create list for is rendered
+    if (isCreateListFormOpen) {
+      setTimeout(() => listTitleRef.current.focus(), 100);
+    }
+  }, []);
 
   return (
     <section className="board">
