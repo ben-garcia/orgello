@@ -8,7 +8,7 @@
   "description": "client for orgello",
   "scripts": {
     "start": "webpack-dev-server --open --config ./webpack.dev.js",
-    "build": "webpack --config webpack.prod.js"
+    "build": "webpack --config webpack.prod.js && cp public/_redirects build/"
   },
   "browserslist": [
     "> 2%",
