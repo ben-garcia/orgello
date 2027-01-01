@@ -5,7 +5,6 @@ import BoardsList from './BoardsList';
 import Card from './Card';
 import CreateBoardForm from './CreateBoardForm';
 import Dashboard from './Dashboard';
-import Footer from './Footer';
 import LandingPage from './LandingPage';
 import List from './List';
 import Login from './Login';
@@ -22,7 +21,6 @@ export {
   Card,
   CreateBoardForm,
   Dashboard,
-  Footer,
   LandingPage,
   List,
   Login,

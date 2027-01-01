@@ -9,7 +9,6 @@ import { DragDropContext } from 'react-beautiful-dnd';
 import {
   Board,
   Dashboard,
-  Footer,
   LandingPage,
   Login,
   Navbar,
@@ -275,7 +274,6 @@ const Root = ({
             <Route component={NotFound} />
           </Switch>
         </main>
-        <Footer />
       </div>
     </DragDropContext>
   );

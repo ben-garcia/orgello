@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { connect } from 'react-redux';
 import PropTypes from 'prop-types';
 
@@ -7,16 +7,18 @@ import { clearBoardInformation } from '../../actions/board';
 import './styles.scss';
 
 const Dashboard = ({ history, user, board, clearBoard }) => {
-  if (!user.isLoggedIn) {
-    // if user isn't logged in then
-    // redirect them to the landing page
-    history.replace('/');
-  }
+  useEffect(() => {
+    if (!user.isLoggedIn) {
+      // if user isn't logged in then
+      // redirect them to the landing page
+      history.replace('/');
+    }
 
-  // clear the background if there is one
-  if (board.background) {
-    clearBoard();
-  }
+    // clear the background if there is one
+    if (board.background) {
+      clearBoard();
+    }
+  }, []);
 
   return (
     <div className="dashboard">
