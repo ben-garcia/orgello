@@ -65,6 +65,8 @@ const BackgroundOptions = ({
   const scrollRef = useRef(null);
   // reference for the search input field in the photos options
   const searchRef = useRef(null);
+  // reference the sentinal used to implement infinite scroll
+  const sentinalRef = useRef(null);
   // will hold a reference to the id of a photo the user
   // chose as the background image.
   const [photoId, changePhotoId] = useState('');
@@ -136,7 +138,7 @@ const BackgroundOptions = ({
     ) {
       requestSearchPhotos();
     }
-  });
+  }, []);
 
   // when PhotosOptions is open
   // search input field should have focus
@@ -145,6 +147,40 @@ const BackgroundOptions = ({
       searchRef.current.focus();
     }
   }, [isPhotosOptionsOpen]);
+
+  // Implement infinite scrolling
+  useEffect(() => {
+    if (!sentinalRef.current) return;
+
+    const options = {
+      root: scrollRef.current,
+      rootMargin: '0px',
+      scrollMargin: '0px',
+      threshold: 0,
+    };
+    const callback = ([entry]) => {
+      if (entry.isIntersecting) {
+        // when the user scrolls down enough then
+        // dispatch action to get more photos and render
+        // them on the page.
+        if (queryPhotos.length > 0) {
+          isLoading.current = true;
+          requestSearchPhotos();
+          // same as above for latestPhotos
+        } else if (latestPhotos.length > 0) {
+          isLoading.current = true;
+          requestPhotos();
+        }
+      }
+    };
+    const observer = new IntersectionObserver(callback, options);
+
+    observer.observe(sentinalRef.current);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [sentinalRef.current, queryPhotos.length, latestPhotos.length]);
 
   // extract the key from the currentBoardBackground object
   // posibble values are'backgroundImage' or 'backgroundColor'
@@ -209,7 +245,7 @@ const BackgroundOptions = ({
       <div className="background-options__header">
         {/* when either the photos options or colors options is open
           then show the left arrow back button */}
-        {isPhotosOptionsOpen || isColorsOptionsOpen ? (
+        {(isPhotosOptionsOpen || isColorsOptionsOpen) && (
           <button
             className="background-options__button"
             type="button"
@@ -241,7 +277,7 @@ const BackgroundOptions = ({
           >
             <i className="fas fa-arrow-left" />
           </button>
-        ) : null}
+        )}
         <span
           className="background-options__title"
           style={
@@ -279,33 +315,13 @@ const BackgroundOptions = ({
       <div
         className="grid-container"
         ref={scrollRef}
-        onScroll={(event) => {
-          if (isLoading.current) return;
-
-          const { scrollHeight, clientHeight, scrollTop } = event.currentTarget;
-          const isAtBottom = scrollTop + clientHeight >= scrollHeight - 5;
-
-          if (!isLoading.current && isAtBottom) {
-            // when the user scrolls down enough then
-            // dispatch action to get more photos and render
-            // them on the page.
-            if (queryPhotos.length > 0) {
-              isLoading.current = true;
-              requestSearchPhotos();
-              // same as above for latestPhotos
-            } else if (latestPhotos.length > 0) {
-              isLoading.current = true;
-              requestPhotos();
-            }
-          }
-        }}
       >
         {/* render the photos when colors options is closed  */}
-        {!isColorsOptionsOpen ? (
+        {!isColorsOptionsOpen && (
           <section className="grid-container__item">
             {/* when neither colors or photos options is open,
                 show the 'See more' button */}
-            {!isPhotosOptionsOpen ? (
+            {!isPhotosOptionsOpen && (
               <div className="item">
                 <span className="item__title">Photos</span>
                 <button
@@ -319,7 +335,7 @@ const BackgroundOptions = ({
                   See more
                 </button>
               </div>
-            ) : null}
+            )}
             {/* when photos options is open render the view */}
             {isPhotosOptionsOpen && (
               <div className="search">
@@ -393,10 +409,11 @@ const BackgroundOptions = ({
                 );
               })}
             </ul>
+            {isPhotosOptionsOpen && <div ref={sentinalRef} style={{ height: 50 }} />}
           </section>
-        ) : null}
+        )}
         {/* render colors when photos optinos is closed */}
-        {!isPhotosOptionsOpen ? (
+        {!isPhotosOptionsOpen && (
           <section className="grid-container__item">
             {/* render 'See more' button when neither colors nor photos
                 options is open */}
@@ -449,7 +466,7 @@ const BackgroundOptions = ({
               ))}
             </ul>
           </section>
-        ) : null}
+        )}
       </div>
     </div>
   );
